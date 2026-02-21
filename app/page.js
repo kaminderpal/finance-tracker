@@ -77,6 +77,7 @@ function AnimatedNumber({ value, type }) {
 }
 
 function RingChart({ transactions }) {
+  const [activeCategory, setActiveCategory] = useState(null);
   const expenseEntries = useMemo(() => {
     const map = new Map();
     for (const tx of transactions) {
@@ -92,14 +93,21 @@ function RingChart({ transactions }) {
   const circumference = 2 * Math.PI * 44;
   let offset = 0;
 
+  const hasActive = Boolean(activeCategory);
+
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <svg viewBox="0 0 120 120" className="h-[220px] w-[220px]" aria-label="Spending ring chart">
+    <div className="flex flex-wrap items-center gap-4" onMouseLeave={() => setActiveCategory(null)}>
+      <svg
+        viewBox="0 0 120 120"
+        className="h-[220px] w-[220px] transition-transform duration-300 hover:scale-[1.02]"
+        aria-label="Spending ring chart"
+      >
         <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(16,35,41,0.12)" strokeWidth="14" />
         {expenseEntries.entries.map(([category, amount], index) => {
           const ratio = expenseEntries.total ? amount / expenseEntries.total : 0;
           const segment = ratio * circumference;
           const currentOffset = offset;
+          const isActive = activeCategory === category;
           offset += segment;
 
           return (
@@ -115,8 +123,14 @@ function RingChart({ transactions }) {
               transform="rotate(-90 60 60)"
               strokeDasharray={`${segment} ${circumference - segment}`}
               strokeDashoffset={-currentOffset}
-              className="opacity-0 [animation:popIn_420ms_ease_forwards]"
-              style={{ animationDelay: `${80 + index * 90}ms` }}
+              className="cursor-pointer opacity-0 transition-all duration-300 [animation:popIn_420ms_ease_forwards]"
+              style={{
+                animationDelay: `${80 + index * 90}ms`,
+                opacity: hasActive ? (isActive ? 1 : 0.32) : 1,
+                filter: isActive ? "drop-shadow(0 0 10px rgba(16,35,41,0.28))" : "none",
+                strokeWidth: isActive ? 16 : 14,
+              }}
+              onMouseEnter={() => setActiveCategory(category)}
             />
           );
         })}
@@ -128,8 +142,18 @@ function RingChart({ transactions }) {
         ) : (
           expenseEntries.entries.map(([category, amount]) => {
             const ratio = expenseEntries.total ? Math.round((amount / expenseEntries.total) * 100) : 0;
+            const isActive = activeCategory === category;
             return (
-              <li key={category} className="flex items-center gap-2">
+              <li
+                key={category}
+                className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 transition-all duration-200 ${
+                  isActive ? "bg-white/70 text-ink shadow-sm" : "hover:bg-white/50"
+                } ${hasActive && !isActive ? "opacity-45" : "opacity-100"}`}
+                tabIndex={0}
+                onMouseEnter={() => setActiveCategory(category)}
+                onFocus={() => setActiveCategory(category)}
+                onBlur={() => setActiveCategory(null)}
+              >
                 <span
                   className="h-3 w-3 rounded-full"
                   style={{ backgroundColor: categoryPalette[category] || categoryPalette.Other }}
