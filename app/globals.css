@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply min-h-screen overflow-x-hidden bg-mist text-ink antialiased;
+  background-image:
+    radial-gradient(circle at 14% 14%, #e4f2cb 0%, transparent 35%),
+    radial-gradient(circle at 88% 8%, #d0eaf3 0%, transparent 38%),
+    linear-gradient(180deg, #f5f6f1 0%, #eff2eb 100%);
+}
+
+.glass-card {
+  @apply rounded-xl2 border border-ink/10 bg-card shadow-glass backdrop-blur-md;
+}
+
+.grid-mask {
+  background-image:
+    linear-gradient(to right, rgba(16, 35, 41, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 35, 41, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at center, black 34%, transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
